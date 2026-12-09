@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 96" width="270" height="96" fill="none">
+
+  <circle cx="36" cy="48" r="22" fill="#0047FF" opacity=".18"/>
+  <circle cx="58" cy="48" r="22" fill="#7C3AED" opacity=".18"/>
+  <path d="M31 54 C39 41 51 38 63 48 C56 55 43 61 31 54 Z" fill="#0047FF"/>
+  <text x="94" y="45" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#020B3B">Mercado</text>
+  <text x="94" y="69" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#0047FF">Pago</text>
+
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 96" width="210" height="96" fill="none">
+
+  <g fill="#0047FF">
+    <rect x="18" y="27" width="17" height="17" rx="3"/>
+    <rect x="42" y="27" width="17" height="17" rx="3" opacity=".7"/>
+    <rect x="18" y="51" width="17" height="17" rx="3" opacity=".7"/>
+  </g>
+  <rect x="42" y="51" width="17" height="17" rx="3" fill="#7C3AED"/>
+  <text x="76" y="58" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="1" fill="#020B3B">sebrae</text>
+
+</svg>

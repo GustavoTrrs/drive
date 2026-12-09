@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin
+Disallow: /convite
+Disallow: /api/
+Allow: /api/v1/sitemap.xml
+Allow: /api/v1/files/
+
+Sitemap: https://d3tec.com.br/api/v1/sitemap.xml

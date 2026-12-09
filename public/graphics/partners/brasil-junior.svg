@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 96" width="270" height="96" fill="none">
+
+  <path d="M40 24 L55 53 L25 53 Z" fill="#0047FF"/>
+  <path d="M40 37 L47 51 L33 51 Z" fill="#D8B4FE"/>
+  <circle cx="40" cy="48" r="24" stroke="#7C3AED" stroke-width="2" opacity=".45"/>
+  <text x="76" y="46" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#020B3B">BRASIL</text>
+  <text x="76" y="69" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#7C3AED">JÚNIOR</text>
+
+</svg>

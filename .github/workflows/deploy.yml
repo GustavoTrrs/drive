@@ -1,0 +1,132 @@
+name: Deploy Frontend
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: d3tec-frontend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy na VPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Configurar SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -Eeuo pipefail
+
+          if [[ -z "${DEPLOY_SSH_KEY:-}" ]]; then
+            echo "::error::O secret DEPLOY_SSH_KEY está ausente ou vazio."
+            exit 1
+          fi
+
+          install -d -m 700 "$HOME/.ssh"
+
+          printf '%s\n' "$DEPLOY_SSH_KEY" |
+            sed 's/\r$//' > "$HOME/.ssh/deploy_key"
+
+          chmod 600 "$HOME/.ssh/deploy_key"
+
+          if ! ssh-keygen -y -f "$HOME/.ssh/deploy_key" >/dev/null 2>&1; then
+            echo "::error::DEPLOY_SSH_KEY não contém uma chave privada SSH válida."
+            exit 1
+          fi
+
+          echo "Chave privada SSH validada."
+
+      - name: Configurar identidade da VPS
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+
+          if [[ -z "${DEPLOY_HOST:-}" ]]; then
+            echo "::error::O secret DEPLOY_HOST está ausente ou vazio."
+            exit 1
+          fi
+
+          PORT="${DEPLOY_PORT:-22}"
+
+          if [[ -n "${DEPLOY_KNOWN_HOSTS:-}" ]]; then
+            printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+            echo "known_hosts definido via secret."
+          else
+            ssh-keyscan -p "$PORT" "$DEPLOY_HOST" > "$HOME/.ssh/known_hosts" 2>/dev/null
+            echo "known_hosts obtido via ssh-keyscan."
+          fi
+
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+          if [[ "$PORT" != "22" ]]; then
+            KEYGEN_TARGET="[$DEPLOY_HOST]:$PORT"
+          else
+            KEYGEN_TARGET="$DEPLOY_HOST"
+          fi
+
+          if ! ssh-keygen -F "$KEYGEN_TARGET" \
+            -f "$HOME/.ssh/known_hosts" \
+            >/dev/null 2>&1; then
+            echo "::error::A chave pública da VPS não foi encontrada no known_hosts."
+            exit 1
+          fi
+
+          echo "Identidade pública da VPS configurada."
+
+      - name: Executar deploy do frontend
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -Eeuo pipefail
+
+          if [[ -z "${DEPLOY_HOST:-}" ]]; then
+            echo "::error::O secret DEPLOY_HOST está ausente ou vazio."
+            exit 1
+          fi
+
+          if [[ -z "${DEPLOY_USER:-}" ]]; then
+            echo "::error::O secret DEPLOY_USER está ausente ou vazio."
+            exit 1
+          fi
+
+          PORT="${DEPLOY_PORT:-22}"
+
+          echo "Conectando à VPS..."
+          echo "Executando deploy do frontend..."
+
+          ssh \
+            -T \
+            -i "$HOME/.ssh/deploy_key" \
+            -p "$PORT" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ConnectTimeout=20 \
+            -o ServerAliveInterval=15 \
+            -o ServerAliveCountMax=3 \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "/usr/local/bin/deploy-d3tec-frontend"
+
+      - name: Limpar chave temporária
+        if: always()
+        run: |
+          rm -f "$HOME/.ssh/deploy_key"
