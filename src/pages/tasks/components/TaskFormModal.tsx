@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
-  Award,
   CalendarClock,
   ChevronDown,
   CircleDot,
@@ -31,7 +30,6 @@ import {
   categoriesForType,
   createTask,
   getTaskRepos,
-  getTaskScoringOptions,
   taskPriorities,
   unassignMember,
   updateTask,
@@ -40,7 +38,6 @@ import {
   type TaskMember,
   type TaskPriority,
   type TaskRepo,
-  type TaskScoringOption,
   type TaskStatus,
   type TaskType,
   type TeamTask,
@@ -61,7 +58,6 @@ type FormState = {
   memberIds: number[];
   criarIssueGithub: boolean;
   repoFullName: string;
-  scoringTypeId: string;
 };
 
 function statusOfColumn(column?: TaskColumn | null): TaskStatus {
@@ -91,7 +87,6 @@ function initialState(
       memberIds: task.memberIds ?? [],
       criarIssueGithub: false,
       repoFullName: task.repoFullName ?? "",
-      scoringTypeId: task.scoringTypeId ? String(task.scoringTypeId) : "",
     };
   }
   const primeiraCategoria = categoriesForType(tipo)[0]?.value;
@@ -112,7 +107,6 @@ function initialState(
     memberIds: [],
     criarIssueGithub: false,
     repoFullName: "",
-    scoringTypeId: "",
   };
 }
 
@@ -152,8 +146,6 @@ export function TaskFormModal({
   const [memberSearch, setMemberSearch] = useState("");
   const [showOtherMembers, setShowOtherMembers] = useState(false);
   const [repos, setRepos] = useState<TaskRepo[]>([]);
-  const [scoringOptions, setScoringOptions] = useState<TaskScoringOption[]>([]);
-  const [defaultScoringId, setDefaultScoringId] = useState<number | null>(null);
 
   const isProjeto = form.tipo === "PROJETOS";
   const categorias = categoriesForType(form.tipo);
@@ -171,21 +163,6 @@ export function TaskFormModal({
       active = false;
     };
   }, [isOpen, isProjeto]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    let active = true;
-    getTaskScoringOptions()
-      .then((data) => {
-        if (!active) return;
-        setScoringOptions(data.options);
-        setDefaultScoringId(data.defaultId);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [isOpen]);
 
   function update<K extends keyof FormState>(field: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -231,9 +208,6 @@ export function TaskFormModal({
     isProjeto &&
     !selectedMembers.some((member) => member.temGithub);
   const column = columns.find((item) => item.id === Number(form.colunaId));
-  const defaultScoring = scoringOptions.find(
-    (option) => option.id === defaultScoringId
-  );
 
   async function save() {
     if (!form.title.trim()) {
@@ -249,8 +223,7 @@ export function TaskFormModal({
       return;
     }
 
-    const criarIssue =
-      isProjeto && !task?.githubIssueNumber && form.criarIssueGithub;
+    const criarIssue = !task && isProjeto && form.criarIssueGithub;
     if (criarIssue && !form.repoFullName) {
       setAdvancedOpen(true);
       toast.error("Escolha o repositório da issue.");
@@ -275,7 +248,6 @@ export function TaskFormModal({
       criarIssueGithub: criarIssue,
       repoFullName:
         form.tipo === "PROJETOS" ? form.repoFullName || null : null,
-      scoringTypeId: form.scoringTypeId ? Number(form.scoringTypeId) : null,
     };
 
     setSaving(true);
@@ -563,37 +535,6 @@ export function TaskFormModal({
               </div>
             </section>
 
-            <section className="space-y-2 rounded-admin border border-brand-blue-100 p-3 dark:border-admin-border">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-brand-700 dark:text-brand-200">
-                <Award className="size-3.5" />
-                Pontuação ao concluir
-              </div>
-              <select
-                aria-label="Pontuação ao concluir"
-                value={form.scoringTypeId}
-                onChange={(event) =>
-                  update("scoringTypeId", event.target.value)
-                }
-                disabled={saving || scoringOptions.length === 0}
-                className={adminSelectClasses}
-              >
-                <option value="">
-                  {defaultScoring
-                    ? `Padrão de Parâmetros — ${defaultScoring.basePoints} pts`
-                    : "Padrão de Parâmetros"}
-                </option>
-                {scoringOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name} — {option.basePoints} pts
-                  </option>
-                ))}
-              </select>
-              <p className="text-[11px] leading-4 text-brand-950/55 dark:text-white/55">
-                Vale para Empresa e Projetos. Sem escolha, usa o tipo padrão de
-                Parâmetros.
-              </p>
-            </section>
-
             {!isProjeto && (
               <section className="space-y-2 rounded-admin border border-brand-blue-100 p-3 dark:border-admin-border">
                 <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-brand-700 dark:text-brand-200">
@@ -699,7 +640,7 @@ export function TaskFormModal({
                 </select>
               </AdminField>
 
-              {isProjeto && (
+              {!task && isProjeto && (
                 <AdminField
                   icon={GitBranch}
                   label="Repositório da issue"
@@ -710,7 +651,7 @@ export function TaskFormModal({
                     id="task-repo"
                     value={form.repoFullName}
                     onChange={(event) => update("repoFullName", event.target.value)}
-                    disabled={saving || Boolean(task?.githubIssueNumber)}
+                    disabled={saving}
                     className={adminSelectClasses}
                   >
                     <option value="">Sem repositório</option>
@@ -721,23 +662,16 @@ export function TaskFormModal({
                       </option>
                     ))}
                   </select>
-                  {task?.githubIssueNumber ? (
+                  {repos.length === 0 && (
                     <span className="mt-1 block text-[11px] text-brand-950/60 dark:text-white/60">
-                      O repositório não pode mudar enquanto a tarefa tiver uma
-                      issue vinculada.
+                      Nenhum repositório sincronizado. Sincronize os times do
+                      GitHub para escolher um.
                     </span>
-                  ) : (
-                    repos.length === 0 && (
-                      <span className="mt-1 block text-[11px] text-brand-950/60 dark:text-white/60">
-                        Nenhum repositório sincronizado. Sincronize os times do
-                        GitHub para escolher um.
-                      </span>
-                    )
                   )}
                 </AdminField>
               )}
 
-              {isProjeto && !task?.githubIssueNumber && (
+              {!task && isProjeto && (
                 <div className="sm:col-span-2">
                   <label className="flex items-start gap-3 rounded-admin border border-brand-blue-100 bg-brand-blue-50/40 p-3 dark:border-admin-border dark:bg-admin-surface-soft">
                     <input
@@ -773,20 +707,6 @@ export function TaskFormModal({
                       )}
                     </span>
                   </label>
-                </div>
-              )}
-
-              {task?.githubIssueUrl && (
-                <div className="sm:col-span-2">
-                  <a
-                    href={task.githubIssueUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline dark:text-brand-300"
-                  >
-                    <CircleDot className="size-3.5" />
-                    Issue #{task.githubIssueNumber} vinculada no GitHub
-                  </a>
                 </div>
               )}
             </div>

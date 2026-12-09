@@ -27,6 +27,7 @@ const permissionRules: Array<{
   { base: "/admin/indicadores", view: "INDICATORS_VIEW", manage: "INDICATORS_MANAGE" },
   { base: "/admin/galeria", view: "GALLERY_VIEW", manage: "GALLERY_MANAGE" },
   { base: "/admin/arquivos", anyOf: ["FILES_VIEW", "PEOPLE_DOCS_VIEW", "DOCUMENTS_VIEW"] },
+  { base: "/admin/google-drive", anyOf: ["DRIVE_VIEW", "DRIVE_CONNECTION_MANAGE"] },
   { base: "/admin/members", view: "MEMBERS_VIEW", manage: "MEMBERS_MANAGE" },
   { base: "/admin/diretorias", view: "DIRECTORATES_VIEW", manage: "DIRECTORATES_MANAGE" },
   { base: "/admin/projetos", view: "PROJECTS_VIEW", manage: "PROJECTS_MANAGE" },

@@ -56,7 +56,6 @@ export type GamificationTypePayload = {
   name: string;
   description?: string;
   basePoints: number;
-  purpose?: GamificationTypePurpose;
 };
 
 export type GamificationTypeUpdatePayload = {

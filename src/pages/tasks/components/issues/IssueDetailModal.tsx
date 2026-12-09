@@ -12,8 +12,6 @@ type Props = {
   canManage: boolean;
   onClose: () => void;
   onCreateTask: (issue: GithubIssue) => void;
-  onLinkTask: (issue: GithubIssue) => void;
-  onReimport?: (issue: GithubIssue) => void;
 };
 
 function Meta({ label, children }: { label: string; children: ReactNode }) {
@@ -34,8 +32,6 @@ export function IssueDetailModal({
   canManage,
   onClose,
   onCreateTask,
-  onLinkTask,
-  onReimport,
 }: Props) {
   return (
     <Modal isOpen onClose={onClose} title={`Issue #${issue.numero}`} width="3xl">
@@ -51,11 +47,6 @@ export function IssueDetailModal({
                 <CircleDot className="size-3" />
                 {issue.repo}
               </span>
-              {issue.importIgnored && !issue.tarefaId && (
-                <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
-                  Importação ignorada
-                </span>
-              )}
             </div>
           </div>
 
@@ -118,8 +109,6 @@ export function IssueDetailModal({
             issue={issue}
             canManage={canManage}
             onCreateTask={onCreateTask}
-            onLinkTask={onLinkTask}
-            onReimport={onReimport}
           />
         </div>
       </div>

@@ -4,14 +4,13 @@ import {
   BarChart3,
   Briefcase,
   Building2,
-  CircleDot,
   ClipboardCheck,
+  Cloud,
   ClipboardList,
   FileText,
   FolderKanban,
   FolderOpen,
   GitBranch,
-  GitPullRequest,
   HeartHandshake,
   Images,
   LayoutDashboard,
@@ -19,7 +18,6 @@ import {
   Network,
   Newspaper,
   Receipt,
-  Repeat,
   ScrollText,
   Server,
   Shield,
@@ -40,10 +38,6 @@ export type AdminNavItem = {
   permissions?: string[];
   requiresProjetos?: boolean;
   keywords?: string[];
-  /** Aparece no breadcrumb/título, mas não na navegação lateral. */
-  hidden?: boolean;
-  /** Item da navegação lateral que deve ficar ativo. */
-  parentTo?: string;
 };
 
 export type AdminNavGroup = {
@@ -94,35 +88,6 @@ export const adminNavGroups: AdminNavGroup[] = [
         permission: "TASKS_VIEW",
         requiresProjetos: true,
         keywords: ["tarefa", "projetos", "github", "issues", "repositorios"],
-      },
-      {
-        to: "/admin/tasks/issues",
-        label: "Issues do GitHub",
-        icon: CircleDot,
-        permission: "TASKS_VIEW",
-        requiresProjetos: true,
-        keywords: ["issue", "issues", "github", "projetos"],
-        hidden: true,
-        parentTo: "/admin/tasks/projetos",
-      },
-      {
-        to: "/admin/tasks/pull-requests",
-        label: "Pull requests",
-        icon: GitPullRequest,
-        permission: "TASKS_VIEW",
-        requiresProjetos: true,
-        keywords: ["pull request", "pull requests", "pr", "github", "projetos"],
-        hidden: true,
-        parentTo: "/admin/tasks/projetos",
-      },
-      {
-        to: "/admin/tasks/fixas",
-        label: "Tarefas fixas",
-        icon: Repeat,
-        permission: "TASKS_VIEW",
-        keywords: ["tarefa", "fixa", "fixas", "recorrente", "empresa"],
-        hidden: true,
-        parentTo: "/admin/tasks",
       },
       {
         to: "/admin/tasks/minhas",
@@ -236,6 +201,13 @@ export const adminNavGroups: AdminNavGroup[] = [
         icon: FolderOpen,
         permissions: ["FILES_VIEW", "PEOPLE_DOCS_VIEW", "DOCUMENTS_VIEW"],
         keywords: ["arquivos", "documentos", "uploads"],
+      },
+      {
+        to: "/admin/google-drive",
+        label: "Google Drive",
+        icon: Cloud,
+        permissions: ["DRIVE_VIEW", "DRIVE_CONNECTION_MANAGE"],
+        keywords: ["drive", "google", "armazenamento", "arquivos", "nuvem", "marketing"],
       },
       {
         to: "/admin/contacts",
@@ -378,8 +350,8 @@ export function visibleNavGroups(
   return adminNavGroups
     .map((group) => ({
       ...group,
-      items: group.items.filter(
-        (item) => !item.hidden && canSeeNavItem(hasPermission, item, canAccessProjetos)
+      items: group.items.filter((item) =>
+        canSeeNavItem(hasPermission, item, canAccessProjetos)
       ),
     }))
     .filter((group) => group.items.length > 0);
@@ -411,7 +383,6 @@ export function searchAdminNav(
     const normalizedGroup = normalizeNavText(group.label);
 
     for (const item of group.items) {
-      if (item.hidden) continue;
       if (!canSeeNavItem(hasPermission, item, canAccessProjetos)) continue;
 
       const normalizedLabel = normalizeNavText(item.label);
@@ -492,27 +463,6 @@ export function findActiveNavItem(
   pathname: string,
   search: string
 ): { item: AdminNavItem; group: string } | null {
-  if (pathname === "/admin/tasks/new") {
-    const tipo = new URLSearchParams(search).get("tipo");
-    const target =
-      tipo === "PROJETOS" ? "/admin/tasks/projetos" : "/admin/tasks";
-    const entry = adminNavItemIndex.get(target);
-    if (entry) return entry;
-  }
-
-  if (/^\/admin\/tasks\/\d+\/edit$/.test(pathname)) {
-    return {
-      item: {
-        to: pathname,
-        label: "Editar tarefa",
-        icon: ClipboardList,
-        keywords: ["tarefa", "editar"],
-        hidden: true,
-      },
-      group: "Trabalho",
-    };
-  }
-
   let best: { item: AdminNavItem; group: string; score: number } | null = null;
 
   for (const group of adminNavGroups) {

@@ -66,37 +66,9 @@ export type TaskPayload = {
   prioridade?: TaskPriority;
   criarIssueGithub?: boolean;
   repoFullName?: string | null;
-  scoringTypeId?: number | null;
-};
-
-export type TaskScoringOption = {
-  id: number;
-  code: string;
-  name: string;
-  description: string | null;
-  basePoints: number;
-  active: boolean;
-  purpose: "MANUAL" | "TASK_COMPLETION" | "PR_MERGED";
-};
-
-export type TaskScoringOptions = {
-  defaultId: number | null;
-  options: TaskScoringOption[];
 };
 
 export type TaskCompletionStatus = "PENDENTE" | "APROVADA" | "RECUSADA" | "CANCELADA";
-
-export type TaskPullRequest = {
-  id: number;
-  repo: string;
-  numero: number;
-  titulo: string;
-  autorLogin: string | null;
-  estado: "open" | "closed";
-  merged: boolean;
-  url: string | null;
-  atualizadoEm: string | null;
-};
 
 export type TeamTask = TaskPayload & {
   id: number;
@@ -125,11 +97,7 @@ export type TeamTask = TaskPayload & {
   recorrenciaId: number | null;
   recorrente: boolean;
   occurrenceDate: string | null;
-  scoringTypeId: number | null;
-  scoringTypeName: string | null;
-  scoringPoints: number | null;
   autoScoreStatus: TaskAutoScoreStatus | null;
-  pullRequests: TaskPullRequest[];
 };
 
 export type TaskAutoScoreStatus =
@@ -332,9 +300,6 @@ export const approveTaskCompletion = async (id: number, note?: string | null) =>
 
 export const rejectTaskCompletion = async (id: number, note?: string | null) =>
   (await http.post<TaskCompletionRequest>(`/admin/tasks/${id}/completion/reject`, { note: note ?? null })).data;
-
-export const getTaskScoringOptions = async () =>
-  (await http.get<TaskScoringOptions>("/admin/tasks/scoring-types")).data;
 
 export const getTaskColumns = async () =>
   (await http.get<TaskColumn[]>("/admin/task-columns")).data;

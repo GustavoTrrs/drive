@@ -1,11 +1,5 @@
 import { Link } from "react-router-dom";
-import {
-  ClipboardList,
-  ExternalLink,
-  Link2,
-  Plus,
-  RefreshCw,
-} from "lucide-react";
+import { ClipboardList, ExternalLink, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GithubIssue } from "@/services/github.service";
 
@@ -13,8 +7,6 @@ type Props = {
   issue: GithubIssue;
   canManage: boolean;
   onCreateTask: (issue: GithubIssue) => void;
-  onLinkTask: (issue: GithubIssue) => void;
-  onReimport?: (issue: GithubIssue) => void;
   compact?: boolean;
 };
 
@@ -22,8 +14,6 @@ export function IssueActions({
   issue,
   canManage,
   onCreateTask,
-  onLinkTask,
-  onReimport,
   compact = false,
 }: Props) {
   const actionClasses =
@@ -45,34 +35,14 @@ export function IssueActions({
         </Link>
       ) : (
         canManage && (
-          <>
-            {issue.importIgnored && onReimport && (
-              <button
-                type="button"
-                onClick={() => onReimport(issue)}
-                className={actionClasses}
-              >
-                <RefreshCw className="size-3.5" />
-                Reimportar
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onCreateTask(issue)}
-              className={actionClasses}
-            >
-              <Plus className="size-3.5" />
-              Criar tarefa
-            </button>
-            <button
-              type="button"
-              onClick={() => onLinkTask(issue)}
-              className={actionClasses}
-            >
-              <Link2 className="size-3.5" />
-              Vincular
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={() => onCreateTask(issue)}
+            className={actionClasses}
+          >
+            <Plus className="size-3.5" />
+            Criar tarefa
+          </button>
         )
       )}
 

@@ -11,7 +11,6 @@ import {
 export type IssueFilters = {
   situacao: GithubIssueStatusFilter | "";
   repo: string;
-  diretoriaId?: number | null;
   memberId?: number | null;
   busca: string;
   page: number;
@@ -29,28 +28,12 @@ export function useGithubIssues(filters: IssueFilters) {
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
-  const {
-    situacao,
-    repo,
-    diretoriaId = null,
-    memberId = null,
-    busca,
-    page,
-    size = 20,
-  } = filters;
+  const { situacao, repo, memberId = null, busca, page, size = 20 } = filters;
 
   useEffect(() => {
     let active = true;
 
-    getGithubIssues({
-      situacao,
-      repo,
-      diretoriaId,
-      memberId,
-      busca,
-      page: page - 1,
-      size,
-    })
+    getGithubIssues({ situacao, repo, memberId, busca, page: page - 1, size })
       .then((resposta) => {
         if (!active) return;
         setIssues(resposta.content);
@@ -71,12 +54,12 @@ export function useGithubIssues(filters: IssueFilters) {
     return () => {
       active = false;
     };
-  }, [situacao, repo, diretoriaId, memberId, busca, page, size, reload]);
+  }, [situacao, repo, memberId, busca, page, size, reload]);
 
   useEffect(() => {
     let active = true;
 
-    getGithubIssueCounts({ repo, diretoriaId, memberId, busca })
+    getGithubIssueCounts({ repo, memberId, busca })
       .then((resposta) => {
         if (active) setCounts(resposta);
       })
@@ -87,7 +70,7 @@ export function useGithubIssues(filters: IssueFilters) {
     return () => {
       active = false;
     };
-  }, [repo, diretoriaId, memberId, busca, reload]);
+  }, [repo, memberId, busca, reload]);
 
   const refresh = useCallback(() => {
     setLoading(true);

@@ -1,12 +1,4 @@
-import { useEffect, useState } from "react";
-import {
-  Award,
-  Building2,
-  ClipboardList,
-  FileText,
-  Flag,
-  Layers,
-} from "lucide-react";
+import { Building2, ClipboardList, FileText, Flag, Layers } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { TextEditor } from "@/components/shared/TextEditor";
 import {
@@ -17,10 +9,8 @@ import {
 import { textLength } from "@/lib/html";
 import {
   categoriesForType,
-  getTaskScoringOptions,
   taskPriorities,
   type TaskPayload,
-  type TaskScoringOption,
   type TaskType,
 } from "@/services/tasks.service";
 import type { Directorate } from "@/services/members.service";
@@ -41,26 +31,6 @@ export function TaskForm({
   disabled = false,
 }: TaskFormProps) {
   const categorias = categoriesForType(tipo);
-  const [scoringOptions, setScoringOptions] = useState<TaskScoringOption[]>([]);
-  const [defaultScoringId, setDefaultScoringId] = useState<number | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    getTaskScoringOptions()
-      .then((data) => {
-        if (!active) return;
-        setScoringOptions(data.options);
-        setDefaultScoringId(data.defaultId);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const defaultScoring = scoringOptions.find(
-    (option) => option.id === defaultScoringId
-  );
 
   function handleChange(field: keyof TaskPayload, next: string) {
     onChange({ ...value, [field]: next } as TaskPayload);
@@ -163,43 +133,6 @@ export function TaskForm({
             </option>
           ))}
         </select>
-      </AdminField>
-
-      <AdminField
-        icon={Award}
-        label="Pontuação ao concluir"
-        htmlFor="scoring-type"
-        className="md:col-span-2"
-      >
-        <select
-          id="scoring-type"
-          value={value.scoringTypeId ?? ""}
-          onChange={(event) =>
-            onChange({
-              ...value,
-              scoringTypeId: event.target.value
-                ? Number(event.target.value)
-                : null,
-            })
-          }
-          disabled={disabled || scoringOptions.length === 0}
-          className={adminSelectClasses}
-        >
-          <option value="">
-            {defaultScoring
-              ? `Padrão de Parâmetros — ${defaultScoring.basePoints} pts`
-              : "Padrão de Parâmetros"}
-          </option>
-          {scoringOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.name} — {option.basePoints} pts
-            </option>
-          ))}
-        </select>
-        <p className="mt-1 text-[11px] leading-4 text-brand-950/55 dark:text-white/55">
-          Vale para Empresa e Projetos. Sem escolha, usa o tipo padrão de
-          Parâmetros.
-        </p>
       </AdminField>
 
       <p className="text-sm leading-6 text-brand-950/80 dark:text-white/90 md:col-span-2">

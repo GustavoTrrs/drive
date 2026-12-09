@@ -6,7 +6,6 @@ import type {
   GithubIssueStatusFilter,
 } from "@/services/github.service";
 import type { TaskMember } from "@/services/tasks.service";
-import type { Directorate } from "@/services/members.service";
 
 const situacoes: Array<{
   value: GithubIssueStatusFilter | "";
@@ -21,8 +20,6 @@ type Props = {
   situacao: GithubIssueStatusFilter | "";
   repo: string;
   repos: string[];
-  diretoriaId: number | "";
-  directorates: Directorate[];
   membros: TaskMember[];
   memberId: number | "";
   busca: string;
@@ -31,7 +28,6 @@ type Props = {
   counts: GithubIssueCounts;
   onSituacaoChange: (valor: GithubIssueStatusFilter | "") => void;
   onRepoChange: (valor: string) => void;
-  onDiretoriaChange: (valor: number | "") => void;
   onMemberChange: (valor: number | "") => void;
   onBuscaChange: (valor: string) => void;
   onLimpar: () => void;
@@ -41,8 +37,6 @@ export function IssueFilters({
   situacao,
   repo,
   repos,
-  diretoriaId,
-  directorates,
   membros,
   memberId,
   busca,
@@ -51,7 +45,6 @@ export function IssueFilters({
   counts,
   onSituacaoChange,
   onRepoChange,
-  onDiretoriaChange,
   onMemberChange,
   onBuscaChange,
   onLimpar,
@@ -62,7 +55,6 @@ export function IssueFilters({
   const temFiltro =
     situacao !== "ABERTA" ||
     Boolean(repo) ||
-    diretoriaId !== "" ||
     memberId !== "" ||
     Boolean(busca);
 
@@ -71,7 +63,7 @@ export function IssueFilters({
 
   return (
     <div className="mb-4 space-y-2">
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_auto_230px_230px_230px]">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_auto_230px_230px]">
         <label className="relative min-w-0">
           <span className="sr-only">Buscar issue</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand-950/60 dark:text-white/60" />
@@ -124,22 +116,6 @@ export function IssueFilters({
             );
           })}
         </div>
-
-        <select
-          value={diretoriaId}
-          onChange={(event) =>
-            onDiretoriaChange(event.target.value ? Number(event.target.value) : "")
-          }
-          aria-label="Filtrar por diretoria"
-          className={selectClasses}
-        >
-          <option value="">Todas as diretorias</option>
-          {directorates.map((diretoria) => (
-            <option key={diretoria.id} value={diretoria.id}>
-              {diretoria.nome}
-            </option>
-          ))}
-        </select>
 
         <select
           value={repo}

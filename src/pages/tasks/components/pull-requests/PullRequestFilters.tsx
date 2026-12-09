@@ -6,7 +6,6 @@ import type {
   GithubTaskFilter,
 } from "@/services/github.service";
 import type { TaskMember } from "@/services/tasks.service";
-import type { Directorate } from "@/services/members.service";
 
 const situacoes: Array<{ value: GithubStatusFilter | ""; label: string }> = [
   { value: "", label: "Todas" },
@@ -31,8 +30,6 @@ type Props = {
   situacao: GithubStatusFilter | "";
   repo: string;
   repos: string[];
-  diretoriaId: number | "";
-  directorates: Directorate[];
   membros: TaskMember[];
   memberId: number | "";
   vinculo: GithubLinkFilter | "";
@@ -42,7 +39,6 @@ type Props = {
   total: number;
   onSituacaoChange: (valor: GithubStatusFilter | "") => void;
   onRepoChange: (valor: string) => void;
-  onDiretoriaChange: (valor: number | "") => void;
   onMemberChange: (valor: number | "") => void;
   onVinculoChange: (valor: GithubLinkFilter | "") => void;
   onTarefaChange: (valor: GithubTaskFilter | "") => void;
@@ -54,8 +50,6 @@ export function PullRequestFilters({
   situacao,
   repo,
   repos,
-  diretoriaId,
-  directorates,
   membros,
   memberId,
   vinculo,
@@ -65,7 +59,6 @@ export function PullRequestFilters({
   total,
   onSituacaoChange,
   onRepoChange,
-  onDiretoriaChange,
   onMemberChange,
   onVinculoChange,
   onTarefaChange,
@@ -78,7 +71,6 @@ export function PullRequestFilters({
   const temFiltro =
     Boolean(situacao) ||
     Boolean(repo) ||
-    diretoriaId !== "" ||
     memberId !== "" ||
     Boolean(vinculo) ||
     Boolean(tarefa) ||
@@ -123,22 +115,6 @@ export function PullRequestFilters({
           {repos.map((item) => (
             <option key={item} value={item}>
               {item}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={diretoriaId}
-          onChange={(event) =>
-            onDiretoriaChange(event.target.value ? Number(event.target.value) : "")
-          }
-          aria-label="Filtrar por diretoria"
-          className={selectClasses}
-        >
-          <option value="">Todas as diretorias</option>
-          {directorates.map((diretoria) => (
-            <option key={diretoria.id} value={diretoria.id}>
-              {diretoria.nome}
             </option>
           ))}
         </select>

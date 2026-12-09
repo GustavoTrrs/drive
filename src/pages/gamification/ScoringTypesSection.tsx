@@ -14,7 +14,6 @@ import {
   setGamificationTypeActive,
   updateGamificationType,
   type GamificationType,
-  type GamificationTypePurpose,
 } from "@/services/gamification.service";
 
 const fieldClasses =
@@ -29,7 +28,6 @@ type TypeForm = {
   description: string;
   basePoints: string;
   active: boolean;
-  purpose: GamificationTypePurpose;
 };
 
 const emptyType: TypeForm = {
@@ -38,7 +36,6 @@ const emptyType: TypeForm = {
   description: "",
   basePoints: "100.00",
   active: true,
-  purpose: "MANUAL",
 };
 
 function getErrorMessage(error: unknown, fallback: string) {
@@ -118,7 +115,6 @@ export default function ScoringTypesSection() {
       description: type.description ?? "",
       basePoints: type.basePoints.toFixed(2),
       active: type.active,
-      purpose: type.purpose,
     });
     setModalOpen(true);
   }
@@ -166,7 +162,6 @@ export default function ScoringTypesSection() {
           name,
           description: form.description.trim() || undefined,
           basePoints,
-          purpose: form.purpose,
         });
         toast.success("Tipo de pontuação criado.");
       }
@@ -412,35 +407,6 @@ export default function ScoringTypesSection() {
                 className={fieldClasses}
               />
             </div>
-          </div>
-
-          <div>
-            <Label
-              htmlFor="type-purpose"
-              className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-admin-muted"
-            >
-              Finalidade
-            </Label>
-            <select
-              id="type-purpose"
-              value={form.purpose}
-              onChange={(event) =>
-                setForm({
-                  ...form,
-                  purpose: event.target.value as GamificationTypePurpose,
-                })
-              }
-              disabled={saving || Boolean(editingType)}
-              className={fieldClasses}
-            >
-              <option value="MANUAL">Manual</option>
-              <option value="TASK_COMPLETION">Tarefa concluída</option>
-              <option value="PR_MERGED">PR merged</option>
-            </select>
-            <p className="mt-1.5 text-xs text-admin-muted">
-              Tipos de “Tarefa concluída” aparecem no quadro para escolher a
-              pontuação da tarefa. A finalidade não muda depois de criada.
-            </p>
           </div>
 
           <div>

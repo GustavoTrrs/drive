@@ -147,8 +147,7 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
   }
 
   function renderLink(item: AdminNavItem) {
-    const active =
-      (activeNav?.item.parentTo ?? activeNav?.item.to) === item.to;
+    const active = activeNav?.item.to === item.to;
     return (
       <Link
         key={item.to}

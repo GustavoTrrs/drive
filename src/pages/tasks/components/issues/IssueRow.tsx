@@ -8,8 +8,6 @@ type Props = {
   issue: GithubIssue;
   canManage: boolean;
   onCreateTask: (issue: GithubIssue) => void;
-  onLinkTask: (issue: GithubIssue) => void;
-  onReimport?: (issue: GithubIssue) => void;
   onOpen: (issue: GithubIssue) => void;
 };
 
@@ -40,14 +38,7 @@ function Assignees({ logins }: { logins: string[] }) {
   );
 }
 
-export function IssueRow({
-  issue,
-  canManage,
-  onCreateTask,
-  onLinkTask,
-  onReimport,
-  onOpen,
-}: Props) {
+export function IssueRow({ issue, canManage, onCreateTask, onOpen }: Props) {
   return (
     <article className="group flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-brand-blue-50/40 dark:hover:bg-white/[0.035] sm:flex-row sm:items-start sm:gap-3">
       <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -70,12 +61,6 @@ export function IssueRow({
           <p className="mt-0.5 truncate text-[11px] text-brand-950/55 dark:text-white/55">
             {issue.repo}
           </p>
-
-          {issue.importIgnored && !issue.tarefaId && (
-            <span className="mt-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
-              Importação ignorada
-            </span>
-          )}
 
           {issue.labels.length > 0 && (
             <IssueLabels labels={issue.labels} className="mt-2" />
@@ -106,8 +91,6 @@ export function IssueRow({
           issue={issue}
           canManage={canManage}
           onCreateTask={onCreateTask}
-          onLinkTask={onLinkTask}
-          onReimport={onReimport}
           compact
         />
       </div>

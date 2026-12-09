@@ -45,7 +45,6 @@ function TaskFormContent({ id }: { id?: string }) {
     status: "TODO",
     prioridade: "MEDIA",
     criarIssueGithub: false,
-    scoringTypeId: null,
   }));
   const [loading, setLoading] = useState(isEdit);
   const [notFound, setNotFound] = useState(false);
@@ -75,7 +74,6 @@ function TaskFormContent({ id }: { id?: string }) {
             prioridade: task.prioridade,
             repoFullName: task.repoFullName,
             criarIssueGithub: false,
-            scoringTypeId: task.scoringTypeId,
           });
         }
       })

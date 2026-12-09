@@ -7,8 +7,6 @@ import type {
   GithubStatusFilter,
   GithubTaskFilter,
 } from "@/services/github.service";
-import { getPublicDirectorates } from "@/services/directorates.service";
-import type { Directorate } from "@/services/members.service";
 import { TasksTabs } from "./components/TasksTabs";
 import { CreateTaskFromPullRequestModal } from "./components/pull-requests/CreateTaskFromPullRequestModal";
 import { LinkMemberModal } from "./components/pull-requests/LinkMemberModal";
@@ -28,8 +26,6 @@ export default function AdminGithubPullRequestsPage() {
 
   const [situacao, setSituacao] = useState<GithubStatusFilter | "">("");
   const [repo, setRepo] = useState("");
-  const [diretoriaId, setDiretoriaId] = useState<number | "">("");
-  const [directorates, setDirectorates] = useState<Directorate[]>([]);
   const [memberId, setMemberId] = useState<number | "">("");
   const [vinculo, setVinculo] = useState<GithubLinkFilter | "">("");
   const [tarefa, setTarefa] = useState<GithubTaskFilter | "">("");
@@ -53,23 +49,10 @@ export default function AdminGithubPullRequestsPage() {
     return () => clearTimeout(timer);
   }, [busca, buscaDebounced]);
 
-  useEffect(() => {
-    let active = true;
-    getPublicDirectorates()
-      .then((data) => {
-        if (active) setDirectorates(data);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const membros = useMemberOptions();
   const lista = usePullRequests({
     situacao,
     repo,
-    diretoriaId: diretoriaId === "" ? null : diretoriaId,
     memberId: memberId === "" ? null : memberId,
     vinculo,
     tarefa,
@@ -89,7 +72,6 @@ export default function AdminGithubPullRequestsPage() {
   function limparFiltros() {
     setSituacao("");
     setRepo("");
-    setDiretoriaId("");
     setMemberId("");
     setVinculo("");
     setTarefa("");
@@ -101,18 +83,10 @@ export default function AdminGithubPullRequestsPage() {
   const filtrosAtivos =
     Boolean(situacao) ||
     Boolean(repo) ||
-    diretoriaId !== "" ||
     memberId !== "" ||
     Boolean(vinculo) ||
     Boolean(tarefa) ||
     Boolean(buscaDebounced);
-
-  const reposVisiveis =
-    diretoriaId === ""
-      ? sync.repos
-      : (sync.status?.repos ?? [])
-          .filter((item) => item.diretoriaId === diretoriaId)
-          .map((item) => item.repo);
 
   const tituloLista =
     situacao === "ABERTA"
@@ -129,8 +103,6 @@ export default function AdminGithubPullRequestsPage() {
         canManage={canManage}
         syncing={sync.syncing}
         onSync={() => void sync.sincronizar()}
-        ultimaSync={sync.ultimaSync}
-        repos={sync.status?.repos ?? []}
       />
 
       <TasksTabs scope="projetos" active="pull-requests" />
@@ -143,9 +115,7 @@ export default function AdminGithubPullRequestsPage() {
       <PullRequestFilters
         situacao={situacao}
         repo={repo}
-        repos={reposVisiveis}
-        diretoriaId={diretoriaId}
-        directorates={directorates}
+        repos={sync.repos}
         membros={membros}
         memberId={memberId}
         vinculo={vinculo}
@@ -155,12 +125,6 @@ export default function AdminGithubPullRequestsPage() {
         total={lista.totalElements}
         onSituacaoChange={(valor) => mudarFiltro(() => setSituacao(valor))}
         onRepoChange={(valor) => mudarFiltro(() => setRepo(valor))}
-        onDiretoriaChange={(valor) =>
-          mudarFiltro(() => {
-            setDiretoriaId(valor);
-            setRepo("");
-          })
-        }
         onMemberChange={(valor) => mudarFiltro(() => setMemberId(valor))}
         onVinculoChange={(valor) => mudarFiltro(() => setVinculo(valor))}
         onTarefaChange={(valor) => mudarFiltro(() => setTarefa(valor))}

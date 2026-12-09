@@ -9,7 +9,6 @@ import {
   Flag,
   FolderKanban,
   GitBranch,
-  GitPullRequest,
   Plus,
   RefreshCw,
   Repeat,
@@ -190,7 +189,7 @@ export default function AdminTaskBoardPage({ tipo }: Props) {
         if (prioridade && task.prioridade !== prioridade) return false;
         if (term) {
           const haystack =
-            `${task.title} ${stripHtml(task.description)} ${task.projetoNome ?? ""} ${task.diretoriaNome ?? ""} ${task.repoFullName ?? ""}`.toLowerCase();
+            `${task.title} ${stripHtml(task.description)} ${task.projetoNome ?? ""} ${task.diretoriaNome ?? ""}`.toLowerCase();
           if (!haystack.includes(term)) return false;
         }
         return true;
@@ -587,15 +586,6 @@ export default function AdminTaskBoardPage({ tipo }: Props) {
                             )?.label ?? task.category}
                           </p>
 
-                          {isProjeto && task.repoFullName && (
-                            <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-brand-950/60 dark:text-white/60">
-                              <GitBranch className="size-3 shrink-0" />
-                              <span className="truncate">
-                                {task.repoFullName}
-                              </span>
-                            </p>
-                          )}
-
                           {task.githubIssueUrl && (
                             <a
                               href={task.githubIssueUrl}
@@ -606,30 +596,8 @@ export default function AdminTaskBoardPage({ tipo }: Props) {
                             >
                               <CircleDot className="size-3" />
                               Issue #{task.githubIssueNumber}
-                              {task.githubIssueState === "closed"
-                                ? " · fechada"
-                                : " · aberta"}
                             </a>
                           )}
-
-                          {task.pullRequests?.map((pr) => (
-                            <a
-                              key={pr.id}
-                              href={pr.url ?? undefined}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={(event) => event.stopPropagation()}
-                              className="mt-1 mr-2 inline-flex items-center gap-1 text-[11px] font-semibold text-violet-700 hover:underline dark:text-violet-300"
-                            >
-                              <GitPullRequest className="size-3" />
-                              PR #{pr.numero}
-                              {pr.merged
-                                ? " · merged"
-                                : pr.estado === "open"
-                                  ? " · aberta"
-                                  : " · fechada"}
-                            </a>
-                          ))}
 
                           {!task.githubIssueUrl &&
                             task.githubIssueRequested &&
@@ -677,7 +645,7 @@ export default function AdminTaskBoardPage({ tipo }: Props) {
                             >
                               <Award className="size-3" />
                               {task.autoScoreStatus === "PONTUADO" &&
-                                `+${task.scoringPoints ?? taskScorePoints ?? 0} · pontuou`}
+                                `+${taskScorePoints ?? 0} · pontuou`}
                               {task.autoScoreStatus === "PENDENTE" &&
                                 "aguardando ciclo"}
                               {task.autoScoreStatus === "IGNORADO" &&
@@ -688,17 +656,6 @@ export default function AdminTaskBoardPage({ tipo }: Props) {
                           )}
 
                           <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-brand-950/60 dark:text-white/60">
-                            {task.scoringTypeId &&
-                              task.status !== "DONE" &&
-                              task.scoringPoints != null && (
-                                <span
-                                  className="inline-flex items-center gap-1 font-semibold text-brand-700 dark:text-brand-200"
-                                  title={task.scoringTypeName ?? undefined}
-                                >
-                                  <Award className="size-3" />
-                                  {task.scoringPoints} pts
-                                </span>
-                              )}
                             {task.prazo && (
                               <span
                                 className={cn(

@@ -11,7 +11,6 @@ import {
 export type PullRequestFilters = {
   situacao: GithubStatusFilter | "";
   repo: string;
-  diretoriaId?: number | null;
   memberId?: number | null;
   vinculo: GithubLinkFilter | "";
   tarefa: GithubTaskFilter | "";
@@ -31,7 +30,6 @@ export function usePullRequests(filters: PullRequestFilters) {
   const {
     situacao,
     repo,
-    diretoriaId = null,
     memberId = null,
     vinculo,
     tarefa,
@@ -46,7 +44,6 @@ export function usePullRequests(filters: PullRequestFilters) {
     getGithubPullRequests({
       situacao,
       repo,
-      diretoriaId,
       memberId,
       vinculo,
       tarefa,
@@ -72,7 +69,7 @@ export function usePullRequests(filters: PullRequestFilters) {
     return () => {
       active = false;
     };
-  }, [situacao, repo, diretoriaId, memberId, vinculo, tarefa, busca, page, size, reload]);
+  }, [situacao, repo, memberId, vinculo, tarefa, busca, page, size, reload]);
 
   const refresh = useCallback(() => {
     setLoading(true);

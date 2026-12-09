@@ -89,15 +89,13 @@ export default function TaskScoringSection() {
             </h2>
           </div>
           <p className="mt-1 max-w-2xl text-sm text-admin-muted">
-            Ao concluir uma tarefa no quadro, os membros recebem os pontos do
-            tipo escolhido na própria tarefa ou, sem escolha,{" "}
+            Ao concluir uma tarefa no quadro, os membros da tarefa recebem{" "}
             <strong className="text-admin-text">
               {formatPoints(summary?.pontos ?? null)} pts
-            </strong>{" "}
-            (tipo padrão). Vale para tarefas da Empresa e de Projetos. Quem
-            moveu a tarefa não recebe. PRs merged sem tarefa vinculada também
-            pontuam o autor. Sem ciclo aberto, as conclusões ficam pendentes e
-            pontuam quando um ciclo vigente for aberto.
+            </strong>
+            . Quem moveu a tarefa não recebe. PRs merged sem tarefa vinculada
+            também pontuam o autor. Sem ciclo aberto, as conclusões ficam
+            pendentes e pontuam quando um ciclo vigente for aberto.
           </p>
         </div>
 

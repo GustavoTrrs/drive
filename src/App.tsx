@@ -71,6 +71,7 @@ const AdminDirectoratesPage = lazy(() => import("@/pages/members/AdminDirectorat
 const AdminAuditPage = lazy(() => import("@/pages/audit/AdminAuditPage"));
 const AdminGalleryPage = lazy(() => import("@/pages/gallery/AdminGalleryPage"));
 const FileExplorerPage = lazy(() => import("@/pages/files/FileExplorerPage"));
+const GoogleDrivePage = lazy(() => import("@/pages/google-drive/GoogleDrivePage"));
 const SessionExpiredPage = lazy(() => import("@/pages/errors/SessionExpiredPage"));
 const LoggedOutPage = lazy(() => import("@/pages/errors/LoggedOutPage"));
 const SystemErrorPage = lazy(() => import("@/pages/errors/SystemErrorPage"));
@@ -175,6 +176,7 @@ function App() {
                 <Route path="/admin/despesas" element={<AdminExpensesPage />} />
                 <Route path="/admin/galeria" element={<AdminGalleryPage />} />
                 <Route path="/admin/arquivos" element={<FileExplorerPage />} />
+                <Route path="/admin/google-drive" element={<GoogleDrivePage />} />
                 <Route path="/admin/auditoria" element={<AdminAuditPage />} />
                 </Route>
               </Route>

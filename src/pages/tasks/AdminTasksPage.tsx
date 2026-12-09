@@ -467,25 +467,13 @@ function TaskList({ tipo }: Props) {
                 >
                   <Award className="size-3.5" />
                   {task.autoScoreStatus === "PONTUADO" &&
-                    `+${task.scoringPoints ?? taskScorePoints ?? 0} · pontuou`}
+                    `+${taskScorePoints ?? 0} · pontuou`}
                   {task.autoScoreStatus === "PENDENTE" && "aguardando ciclo"}
                   {task.autoScoreStatus === "IGNORADO" && "sem destinatário"}
                   {task.autoScoreStatus === "DESATIVADO" &&
                     "automação desligada"}
                 </p>
               )}
-
-              {task.scoringTypeId &&
-                task.status !== "DONE" &&
-                task.scoringPoints != null && (
-                  <p
-                    className="mt-2 inline-flex items-center gap-1 rounded-admin bg-brand-blue-50 px-2 py-1 text-[11px] font-semibold text-brand-700 dark:bg-brand-electric/10 dark:text-brand-200"
-                    title={task.scoringTypeName ?? undefined}
-                  >
-                    <Award className="size-3.5" />
-                    {task.scoringPoints} pts ao concluir
-                  </p>
-                )}
 
               <div className="mt-4 space-y-2 border-t border-brand-blue-100 pt-3 dark:border-admin-border">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-200">

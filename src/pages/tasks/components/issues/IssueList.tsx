@@ -7,8 +7,6 @@ type Props = {
   titulo: string;
   total: number;
   onCreateTask: (issue: GithubIssue) => void;
-  onLinkTask: (issue: GithubIssue) => void;
-  onReimport?: (issue: GithubIssue) => void;
   onOpen: (issue: GithubIssue) => void;
 };
 
@@ -18,8 +16,6 @@ export function IssueList({
   titulo,
   total,
   onCreateTask,
-  onLinkTask,
-  onReimport,
   onOpen,
 }: Props) {
   return (
@@ -40,8 +36,6 @@ export function IssueList({
             issue={issue}
             canManage={canManage}
             onCreateTask={onCreateTask}
-            onLinkTask={onLinkTask}
-            onReimport={onReimport}
             onOpen={onOpen}
           />
         ))}

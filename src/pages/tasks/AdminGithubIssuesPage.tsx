@@ -1,19 +1,13 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Pagination } from "@/components/shared/Pagination";
 import { useAuth } from "@/contexts/AuthContext";
-import { toAppErrorDetails } from "@/lib/appError";
-import {
-  reimportIssue,
-  type GithubIssue,
-  type GithubIssueStatusFilter,
+import type {
+  GithubIssue,
+  GithubIssueStatusFilter,
 } from "@/services/github.service";
-import { getPublicDirectorates } from "@/services/directorates.service";
-import type { Directorate } from "@/services/members.service";
 import { TasksTabs } from "./components/TasksTabs";
 import { PullRequestsAlerts } from "./components/pull-requests/PullRequestsAlerts";
 import { CreateTaskFromIssueModal } from "./components/issues/CreateTaskFromIssueModal";
-import { LinkIssueTaskModal } from "./components/issues/LinkIssueTaskModal";
 import { IssueDetailModal } from "./components/issues/IssueDetailModal";
 import { IssueFilters } from "./components/issues/IssueFilters";
 import { IssueList } from "./components/issues/IssueList";
@@ -31,16 +25,11 @@ export default function AdminGithubIssuesPage() {
     "ABERTA"
   );
   const [repo, setRepo] = useState("");
-  const [diretoriaId, setDiretoriaId] = useState<number | "">("");
-  const [directorates, setDirectorates] = useState<Directorate[]>([]);
   const [memberId, setMemberId] = useState<number | "">("");
   const [busca, setBusca] = useState("");
   const [buscaDebounced, setBuscaDebounced] = useState("");
   const [page, setPage] = useState(1);
   const [criandoTarefa, setCriandoTarefa] = useState<GithubIssue | null>(null);
-  const [vinculandoTarefa, setVinculandoTarefa] = useState<GithubIssue | null>(
-    null
-  );
   const [detalhe, setDetalhe] = useState<GithubIssue | null>(null);
 
   useEffect(() => {
@@ -54,23 +43,10 @@ export default function AdminGithubIssuesPage() {
     return () => clearTimeout(timer);
   }, [busca, buscaDebounced]);
 
-  useEffect(() => {
-    let active = true;
-    getPublicDirectorates()
-      .then((data) => {
-        if (active) setDirectorates(data);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const membros = useMemberOptions();
   const lista = useGithubIssues({
     situacao,
     repo,
-    diretoriaId: diretoriaId === "" ? null : diretoriaId,
     memberId: memberId === "" ? null : memberId,
     busca: buscaDebounced,
     page,
@@ -88,7 +64,6 @@ export default function AdminGithubIssuesPage() {
   function limparFiltros() {
     setSituacao("ABERTA");
     setRepo("");
-    setDiretoriaId("");
     setMemberId("");
     setBusca("");
     setBuscaDebounced("");
@@ -98,16 +73,8 @@ export default function AdminGithubIssuesPage() {
   const filtrosAtivos =
     situacao !== "ABERTA" ||
     Boolean(repo) ||
-    diretoriaId !== "" ||
     memberId !== "" ||
     Boolean(buscaDebounced);
-
-  const reposVisiveis =
-    diretoriaId === ""
-      ? sync.repos
-      : (sync.status?.repos ?? [])
-          .filter((item) => item.diretoriaId === diretoriaId)
-          .map((item) => item.repo);
 
   const tituloLista =
     situacao === "ABERTA"
@@ -121,33 +88,12 @@ export default function AdminGithubIssuesPage() {
     setCriandoTarefa(issue);
   }
 
-  function abrirVinculoTarefa(issue: GithubIssue) {
-    setDetalhe(null);
-    setVinculandoTarefa(issue);
-  }
-
-  async function reimportar(issue: GithubIssue) {
-    try {
-      const task = await reimportIssue(issue.id);
-      toast.success(`Tarefa #${task.id} reimportada da issue.`);
-      setDetalhe(null);
-      lista.refresh();
-      sync.refresh();
-    } catch (error: unknown) {
-      toast.error(
-        toAppErrorDetails(error, "Não foi possível reimportar a issue.").message
-      );
-    }
-  }
-
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <IssuesHeader
         canManage={canManage}
         syncing={sync.syncing}
         onSync={() => void sync.sincronizar()}
-        ultimaSync={sync.ultimaSync}
-        repos={sync.status?.repos ?? []}
       />
 
       <TasksTabs scope="projetos" active="issues" />
@@ -160,9 +106,7 @@ export default function AdminGithubIssuesPage() {
       <IssueFilters
         situacao={situacao}
         repo={repo}
-        repos={reposVisiveis}
-        diretoriaId={diretoriaId}
-        directorates={directorates}
+        repos={sync.repos}
         membros={membros}
         memberId={memberId}
         busca={busca}
@@ -171,12 +115,6 @@ export default function AdminGithubIssuesPage() {
         counts={lista.counts}
         onSituacaoChange={(valor) => mudarFiltro(() => setSituacao(valor))}
         onRepoChange={(valor) => mudarFiltro(() => setRepo(valor))}
-        onDiretoriaChange={(valor) =>
-          mudarFiltro(() => {
-            setDiretoriaId(valor);
-            setRepo("");
-          })
-        }
         onMemberChange={(valor) => mudarFiltro(() => setMemberId(valor))}
         onBuscaChange={setBusca}
         onLimpar={limparFiltros}
@@ -210,8 +148,6 @@ export default function AdminGithubIssuesPage() {
             titulo={tituloLista}
             total={lista.totalElements}
             onCreateTask={abrirCriacaoTarefa}
-            onLinkTask={abrirVinculoTarefa}
-            onReimport={(issue) => void reimportar(issue)}
             onOpen={setDetalhe}
           />
           <Pagination
@@ -228,19 +164,6 @@ export default function AdminGithubIssuesPage() {
           canManage={canManage}
           onClose={() => setDetalhe(null)}
           onCreateTask={abrirCriacaoTarefa}
-          onLinkTask={abrirVinculoTarefa}
-          onReimport={(issue) => void reimportar(issue)}
-        />
-      )}
-
-      {vinculandoTarefa && (
-        <LinkIssueTaskModal
-          issue={vinculandoTarefa}
-          onClose={() => setVinculandoTarefa(null)}
-          onLinked={() => {
-            setVinculandoTarefa(null);
-            lista.refresh();
-          }}
         />
       )}
 
